@@ -1,215 +1,290 @@
 <!doctype html>
-<html lang="uz" translate="no">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Тўрақўрғон</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--blue:#173fae;--blue2:#1d63c9;--bg:#e9edf5;--card:#fff;--ink:#121a33;--mut:#5b6478;color-scheme:light}
 :root[data-theme=dark]{--bg:#0d1326;--card:#19213b;--ink:#eef1fa;--mut:#a5aec6;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,Roboto,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 a,button{color:inherit;text-decoration:none;font:inherit;border:0;background:none;cursor:pointer}
-header{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;padding:18px 14px 52px}
-.top{display:flex;gap:8px;align-items:center}.top div{flex:1}
-h1{font-size:21px}h2{font-size:19px;margin:0 6px 14px}
+.wrap{max-width:520px;margin:auto}
+header{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 14px 52px}
+.top{display:flex;gap:8px;align-items:center}
+.top div{flex:1;min-width:0}
+h1{font-size:21px;text-transform:uppercase}
+.top p{opacity:.85;font-size:13px}
 .btn{background:#ffffff24;border-radius:14px;height:42px;min-width:42px;padding:0 10px}
-.pills{display:flex;gap:8px;margin:14px 0}.pill{background:#ffffff1f;border-radius:30px;padding:8px 14px;font-weight:600}
-input,select{width:100%;border:1px solid #8884;border-radius:14px;padding:14px;font:inherit;background:var(--card);color:var(--ink);margin-bottom:10px}
-main{padding:0 12px;margin:-34px auto 0;max-width:520px}
-section,.box{background:var(--card);border-radius:24px;padding:18px 12px;margin-bottom:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill{background:#ffffff1f;border-radius:30px;padding:8px 14px;font-weight:600}
+.search{width:100%;border:0;border-radius:18px;padding:16px;font:inherit;background:var(--card);color:var(--ink)}
+main{padding:0 12px;margin-top:-34px}
+section{background:var(--card);border-radius:24px;padding:18px 12px;margin-bottom:12px}
+h2{font-size:19px;margin:0 6px 14px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
-.grid.three{grid-template-columns:repeat(3,1fr)}
 .item{text-align:center;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
 .item i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 7px;border-radius:19px;font-style:normal;font-size:26px;background:color-mix(in srgb,var(--c) 15%,transparent)}
-.item small{display:block}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 6px;border-top:1px solid #8883}
-.row small{display:block;color:var(--mut)}.row b{color:var(--blue2)}
-.wide{display:block;width:100%;padding:14px;border-radius:16px;background:#0f9d8a;color:#fff;font-weight:600;margin-bottom:12px}
-.acts button{color:var(--blue2);padding:6px 10px 10px}
+.row{display:flex;justify-content:space-between;padding:15px 6px;border-top:1px solid #8883}
+.row b{color:var(--blue2);font-size:17px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;justify-content:space-around;align-items:center;padding:10px 4px calc(10px + env(safe-area-inset-bottom));font-size:12px;text-align:center;color:var(--mut)}
-nav .plus{background:var(--blue);color:#fff;width:58px;height:58px;border-radius:20px;font-size:32px;margin-top:-30px}
-dialog{margin:auto;width:min(92vw,480px);border:0;border-radius:22px;padding:18px 14px;background:var(--card);color:var(--ink)}
+nav .plus{background:var(--blue);color:#fff;width:58px;height:58px;border-radius:20px;font-size:32px;line-height:58px;margin-top:-30px}
+dialog{margin:auto;width:min(92vw,480px);max-height:80vh;border:0;border-radius:22px;padding:18px 14px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
+.row{gap:10px;align-items:center}
+.row small{display:block;color:var(--mut)}
+.close{width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--blue);color:#fff}
+[hidden]{display:none!important}
+#adm input,#adm select{width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #8886;background:var(--bg);color:var(--ink);font:inherit}
+#st{margin-top:8px;text-align:center}
+.del{font-size:20px;padding:6px 10px}
+.news{display:block;white-space:pre-line;overflow-wrap:anywhere}
+.row b{overflow-wrap:anywhere;text-align:right}
+header{border-radius:0 0 32px 32px}
+.welcome{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:22px;background:#ffffff22;border:1px solid #ffffff33}
+.welcome #ava{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--blue);font-size:24px;font-weight:700}
+.welcome p{min-width:0;overflow-wrap:anywhere}
+.welcome small{display:block;opacity:.85;font-size:13px}
+.welcome b{font-size:20px}
+section{box-shadow:0 8px 24px #1b2a5a14}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+<div class="wrap">
 <header>
   <div class="top">
-    <div><h1>ТЎРАҚЎРҒОН</h1><p>Ассалому алайкум!</p></div>
+    <div><h1>Тўрақўрғон</h1></div>
     <button class="btn" id="lang">Lotin</button>
-    <button class="btn" id="theme">🌙</button>
-    <button class="btn" data-channel>💬</button>
+    <button class="btn" id="theme" aria-label="Тунги режим">🌙</button>
+    <a class="btn" data-channel style="display:grid;place-items:center" aria-label="Канал">💬</a>
   </div>
-  <div class="pills"><span class="pill" id="weather" hidden></span><span class="pill" id="usd" hidden></span></div>
-  <input id="q" type="search" placeholder="Нима қидиряпсиз?">
+  <div class="welcome">
+    <span id="ava">👋</span>
+    <p><small>Хуш келибсиз!</small><b id="who">Азиз меҳмон</b></p>
+  </div>
+  <div class="pills">
+    <span class="pill" id="weather" hidden></span>
+    <span class="pill" id="usd" hidden></span>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Нима қидиряпсиз?">
 </header>
 <main>
-  <div id="home">
-    <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
-    <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
-    <section><h2>Тезкор хизматлар</h2>
-      <a class="row" href="tel:101">Ўт ўчириш <b>101</b></a>
-      <a class="row" href="tel:102">Милиция <b>102</b></a>
-      <a class="row" href="tel:103">Тез ёрдам <b>103</b></a>
-      <a class="row" href="tel:104">Газ хизмати <b>104</b></a>
-    </section>
-  </div>
-  <div id="page" hidden>
-    <div class="box">
-      <h2 id="title"></h2>
-      <button class="wide" id="add">➕ Рақам қўшиш</button>
-      <div class="grid three" id="cats"></div>
-      <div id="list"></div>
-    </div>
-  </div>
+  <section id="newsbox" hidden><h2>Янгиликлар</h2><div id="news"></div></section>
+  <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
+  <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
+  <section id="numbers"><h2>Тезкор хизматлар</h2>
+    <a class="row" href="tel:101">Ёнғин хавфсизлиги <b>101</b></a>
+    <a class="row" href="tel:102">Милиция <b>102</b></a>
+    <a class="row" href="tel:103">Тез ёрдам <b>103</b></a>
+    <a class="row" href="tel:104">Газ хизмати <b>104</b></a>
+    <div id="mine"></div>
+  </section>
+  <button id="admin" class="close">⚙️ Админ</button>
 </main>
+</div>
 <nav>
-  <button id="goHome">🏠<br>Асосий</button>
-  <button id="goAds">📋<br>Эълонлар</button>
-  <button class="plus" id="plus">+</button>
-  <button id="goNums">📞<br>Рақамлар</button>
-  <button data-channel>📣<br>Канал</button>
+  <a href="#">🏠<br>Асосий</a>
+  <a href="#ads">📋<br>Эълонлар</a>
+  <a class="plus" data-channel aria-label="Эълон бериш">+</a>
+  <a href="#numbers">📞<br>Рақамлар</a>
+  <a data-channel>📣<br>Канал</a>
 </nav>
-<dialog id="dlg">
-  <h2>Рақам қўшиш</h2>
-  <select id="fb"></select>
-  <input id="fn" placeholder="Номи ёки исми" maxlength="80">
-  <input id="ft" type="tel" placeholder="Телефон" maxlength="30">
-  <input id="fi" placeholder="Нима иш қиласиз? (изоҳ)" maxlength="150">
-  <button class="wide" id="send">Юбориш</button>
-  <button class="btn" id="cancel">Ёпиш</button>
-  <p id="me"></p>
+
+<dialog id="adm">
+  <h2>Админ панел</h2>
+  <input id="key" type="password" placeholder="GitHub калити (token)" autocomplete="off">
+  <select id="cat"></select>
+  <input id="nm" placeholder="Исми ёки номи">
+  <input id="ph" type="text" placeholder="Телефон ёки @username">
+  <input id="nt" placeholder="Изоҳ">
+  <button class="close" id="add">Сақлаш</button>
+  <p id="st" role="status"></p>
+  <div id="al"></div>
+  <button class="close" id="out">Калитни ўчириш</button>
+  <form method="dialog"><button class="close">Ёпиш</button></form>
 </dialog>
-<script src="data.js"></script>
+<dialog id="box"><h2 id="bt"></h2><div id="bl"></div><form method="dialog"><button class="close">Ёпиш</button></form></dialog>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
-// Apps Script ҳаволасини қўштирноқ ичига қўйинг
-const API = "";
+// Каналингиз манзилини шу ерга ёзинг
 const CHANNEL = "https://t.me/TORAQORGON2";
 
-const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
 const $ = s => document.querySelector(s);
-const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ""; if (cls) e.className = cls; return e; };
-const ADS = [["🔍","Йўқотма","#e5484d"],["✅","Топилма","#2a9d4b"],["💼","Вакансия","#3461d1"],["🕌","Жаноза","#56617a"]];
-const SERV = [["📞","Телефон рақамлар","#0f8b8d"],["🔧","Усталар","#0f8b8d"],["⚡","Коммунал","#e8710a"],["⛽","Заправкалар","#0f8b8d"],["🏡","Дачалар","#2f7de1"],["🚕","Такси","#e8a10a"],["📢","Реклама","#7b52d9"],["🏟️","Стадионлар","#2a9d4b"]];
-const CATS = [["🍽️","Кафелар","#e8710a"],["🛍️","Дўконлар","#3461d1"],["🩺","Шифокорлар","#e5484d"],["💇","Гўзаллик","#7b52d9"],["🏗️","Қурилиш","#e8a10a"],["🎓","Таълим","#3461d1"],...SERV.slice(1),["📦","Бошқа","#56617a"]];
-let rows = [], admin = false, current = null, editId = "", latin = false;
+const fill = (id, list) => $(id).innerHTML = list.map(([icon, name, color]) =>
+  `<button class="item" style="--c:${color}"><i>${icon}</i>${name}</button>`).join("");
+fill("#ads", [["🔍","Йўқотма","#e5484d"],["✅","Топилма","#2a9d4b"],["💼","Вакансия","#3461d1"],["🕌","Жаноза","#56617a"]]);
+fill("#services", [["📞","Телефон рақамлар","#0f8b8d"],["🔧","Усталар","#0f8b8d"],["⚡","Коммунал","#e8710a"],["⛽","Заправкалар","#0f8b8d"],["🏡","Дачалар","#2f7de1"],["🚕","Такси","#e8a10a"],["📢","Реклама","#7b52d9"],["🏟️","Стадионлар","#2a9d4b"]]);
 
-function tile([icon, name, color], count) {
-  const b = el("button", "", "item"); b.style.setProperty("--c", color);
-  b.append(el("i", icon), el("span", name));
-  if (count !== undefined) b.append(el("small", count + " та"));
-  b.onclick = () => open(name === "Телефон рақамлар" ? null : name);
-  return b;
-}
-const all = () => [
-  ...Object.entries(typeof DATA === "undefined" ? {} : DATA).flatMap(([bolim, l]) => l.map(([nom, telefon, izoh]) => ({bolim, nom, telefon, izoh}))),
-  ...rows];
+document.querySelectorAll("[data-channel]").forEach(a => { a.href = CHANNEL; a.target = "_blank"; });
 
-function line(r) {
-  const box = el("div");
-  const a = el("a", "", "row"); a.href = "tel:" + String(r.telefon).replace(/[^+\d]/g, "");
-  const who = el("span", r.nom); who.append(el("small", r.izoh));
-  if (r.holat === "kutyapti") who.append(el("small", "⏳ Тасдиқ кутяпти"));
-  a.append(who, el("b", r.telefon)); box.append(a);
-  if (admin && r.id) {
-    const acts = el("div", "", "acts");
-    const btn = (t, f) => { const b = el("button", t); b.onclick = f; acts.append(b); };
-    if (r.holat === "kutyapti") btn("✅ Тасдиқлаш", () => post("save", {...r, holat: "tasdiqlandi"}));
-    btn("✏️ Ўзгартириш", () => form(r));
-    btn("🗑 Ўчириш", () => tg.showConfirm("Ўчирилсинми?", ok => ok && post("del", {id: r.id})));
-    box.append(acts);
-  }
-  return box;
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+const link = v => v.trim().startsWith("@") ? "https://t.me/" + encodeURIComponent(v.trim().slice(1)) : "tel:" + v.replace(/[^+\d]/g, "");
+function contact([name, tel, note], t = x => x) {
+  const row = el("a", ""); row.className = "row"; row.href = link(tel);
+  const who = el("span", t(name)); who.append(el("small", t(note || "")));
+  row.append(who, el("b", tel));
+  return row;
 }
+function numbers() {
+  const list = (typeof DATA !== "undefined" && DATA["Рақамлар"]) || [];
+  $("#mine").replaceChildren(...list.map(x => contact(x, latin ? tr : undefined)));
+}
+document.querySelectorAll(".item").forEach(b => {
+  const key = b.lastChild.textContent;
+  b.onclick = () => {
+    if (key === "Телефон рақамлар") return $("#numbers").scrollIntoView({behavior:"smooth"});
+    const t = x => latin ? tr(x) : x;
+    const list = (typeof DATA !== "undefined" && DATA[key]) || [];
+    $("#bt").textContent = t(key);
+    $("#bl").replaceChildren(...list.map(x => contact(x, t)));
+    if (!list.length) $("#bl").append(el("p", t("Ҳозирча маълумот йўқ")));
+    $("#box").showModal();
+  };
+});
 
-function render() {
-  const q = $("#q").value.trim().toLowerCase();
-  const home = current === null && !q && $("#page").dataset.on !== "1";
-  $("#home").hidden = !home; $("#page").hidden = home;
-  const data = all();
-  $("#title").textContent = current || "Телефон рақамлар";
-  $("#cats").hidden = !!(current || q);
-  $("#cats").replaceChildren(...CATS.map(c => tile(c, data.filter(r => r.bolim === c[1]).length)));
-  const list = data.filter(r => q ? [r.nom, r.izoh, r.bolim, r.telefon].join(" ").toLowerCase().includes(q)
-    : current ? r.bolim === current : r.holat === "kutyapti");
-  $("#list").replaceChildren(...list.map(line));
-  if (!list.length && (current || q)) $("#list").append(el("p", "Ҳозирча маълумот йўқ"));
-  translate();
-}
-function open(name) { current = name; $("#page").dataset.on = "1"; $("#q").value = ""; render(); scrollTo(0, 0); }
-
-async function post(action, row) {
-  if (!API) return tg.showAlert("Сервер ҳали уланмаган");
-  if (!tg.initData) return tg.showAlert("Илованинг Telegram ичидан очилганини текширинг");
-  try {
-    const r = await (await fetch(API, {method: "POST", body: JSON.stringify({action, row, initData: tg.initData})})).json();
-    if (!r.ok) return tg.showAlert(r.error);
-    rows = r.rows; admin = r.admin; render();
-    return true;
-  } catch (e) { tg.showAlert("Интернетни текширинг"); }
-}
-
-function form(r = {}) {
-  editId = r.id || "";
-  $("#fb").value = r.bolim || (CATS.some(c => c[1] === current) ? current : "Бошқа");
-  $("#fn").value = r.nom || ""; $("#ft").value = r.telefon || ""; $("#fi").value = r.izoh || "";
-  $("#me").textContent = "Сизнинг ID: " + (tg.initDataUnsafe.user?.id || "Telegram ичида кўринади");
-  $("#dlg").showModal();
-}
-$("#fb").replaceChildren(...CATS.map(c => el("option", c[1])));
-[...$("#fb").options].forEach(o => o.value = o.textContent);
-$("#send").onclick = async () => {
-  const row = {id: editId, bolim: $("#fb").value, nom: $("#fn").value.trim(), telefon: $("#ft").value.trim(), izoh: $("#fi").value.trim(), holat: "tasdiqlandi"};
-  if (!row.nom || !row.telefon) return tg.showAlert("Ном ва телефонни ёзинг");
-  $("#send").disabled = true;
-  if (await post(editId ? "save" : "add", row)) {
-    $("#dlg").close();
-    tg.showAlert(admin ? "Сақланди" : "Юборилди. Тасдиқлангач чиқади.");
-  }
-  $("#send").disabled = false;
+$("#q").oninput = e => {
+  const v = e.target.value.toLowerCase();
+  document.querySelectorAll(".item,main .row").forEach(x => x.hidden = !x.textContent.toLowerCase().includes(v));
 };
-$("#cancel").onclick = () => $("#dlg").close();
-$("#add").onclick = $("#plus").onclick = () => form();
-$("#goNums").onclick = () => open(null);
-$("#goHome").onclick = () => { current = null; $("#page").dataset.on = ""; $("#q").value = ""; render(); };
-$("#goAds").onclick = () => { $("#goHome").onclick(); $("#ads").scrollIntoView(); };
-document.querySelectorAll("[data-channel]").forEach(b => b.onclick = () => tg.openTelegramLink(CHANNEL));
-$("#q").oninput = render;
-$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "" : "dark"; };
 
-const map = {а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ц:"s",ч:"ch",ш:"sh",ъ:"'",ь:"",э:"e",ю:"yu",я:"ya",ў:"o'",қ:"q",ғ:"g'",ҳ:"h"};
+$("#theme").onclick = () => {
+  const d = document.documentElement;
+  d.dataset.theme = d.dataset.theme === "dark" ? "" : "dark";
+};
+
+const map = {а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ц:"s",ч:"ch",ш:"sh",ъ:"’",ь:"",э:"e",ю:"yu",я:"ya",ў:"o‘",қ:"q",ғ:"g‘",ҳ:"h"};
 const tr = s => s.replace(/(^|[^а-яёўқғҳ])е/gi, (m, p) => p + (m.endsWith("Е") ? "Ye" : "ye"))
-  .replace(/[а-яёўқғҳ]/gi, c => { const l = map[c.toLowerCase()] ?? c; return c === c.toLowerCase() ? l : l.charAt(0).toUpperCase() + l.slice(1); });
-function translate() {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let n;
-  while (n = w.nextNode()) {
-    if (n.parentElement.closest("script,#lang,#dlg")) continue;
-    n.orig ??= n.data;
-    n.data = latin ? tr(n.orig) : n.orig;
-  }
-}
+  .replace(/[а-яёўқғҳ]/gi, c => {
+    const l = map[c.toLowerCase()] ?? c;
+    return c === c.toLowerCase() ? l : l.charAt(0).toUpperCase() + l.slice(1);
+  });
+let latin = false, saved = [];
 $("#lang").onclick = () => {
   latin = !latin;
-  $("#lang").textContent = latin ? "Кирилл" : "Lotin";
+  if (latin) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; saved = [];
+    while (n = w.nextNode()) {
+      if (n.parentElement.closest("script,#lang,#box,#adm,#who")) continue;
+      saved.push([n, n.data]); n.data = tr(n.data);
+    }
+  } else saved.forEach(([n, t]) => n.data = t);
   $("#q").placeholder = latin ? "Nima qidiryapsiz?" : "Нима қидиряпсиз?";
-  translate();
+  $("#box .close").textContent = latin ? "Yopish" : "Ёпиш";
+  $("#lang").textContent = latin ? "Кирилл" : "Lotin";
 };
 
-$("#ads").append(...ADS.map(c => tile(c)));
-$("#services").append(...SERV.map(c => tile(c)));
-if (API) {
-  if (tg.initData) post("list");
-  else fetch(API).then(r => r.json()).then(r => { rows = r.rows; render(); }).catch(() => {});
-}
 fetch("https://api.open-meteo.com/v1/forecast?latitude=41.00&longitude=71.51&current=temperature_2m")
-  .then(r => r.json()).then(d => { $("#weather").textContent = "🌤 " + Math.round(d.current.temperature_2m) + "°"; $("#weather").hidden = false; }).catch(() => {});
+  .then(r => r.json()).then(d => {
+    $("#weather").textContent = "🌤 " + Math.round(d.current.temperature_2m) + "°";
+    $("#weather").hidden = false;
+  }).catch(() => {});
 fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/")
-  .then(r => r.json()).then(d => { $("#usd").textContent = "1$ = " + Math.round(d[0].Rate).toLocaleString("ru") + " сўм"; $("#usd").hidden = false; }).catch(() => {});
+  .then(r => r.json()).then(d => {
+    $("#usd").textContent = "1$ = " + Math.round(d[0].Rate).toLocaleString("ru") + " сўм";
+    $("#usd").hidden = false;
+  }).catch(() => {});
+
+const API = "https://api.github.com/repos/mukhammadtojakhmedov-design/Toraqorgon/contents/data.js";
+const store = {
+  get: () => { try { return localStorage.getItem("key") || ""; } catch { return ""; } },
+  set: v => { try { v ? localStorage.setItem("key", v) : localStorage.removeItem("key"); } catch {} }
+};
+const enc = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+async function api(body) {
+  const r = await fetch(body ? API : API + "?t=" + Date.now(), {
+    method: body ? "PUT" : "GET", cache: "no-store",
+    headers: { Authorization: "Bearer " + $("#key").value.trim(), Accept: "application/vnd.github+json" },
+    body: body && JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error([401, 403, 404].includes(r.status) ? "Калит нотўғри ёки ёзиш рухсати йўқ" : "Хатолик " + r.status + ", қайта уриниб кўринг");
+  return r.json();
+}
+async function read() {
+  const f = await api();
+  return { sha: f.sha, data: new Function(dec(f.content) + ";return DATA")() };
+}
+function draw(data) {
+  const k = $("#cat").value;
+  $("#al").replaceChildren(...(data[k] || []).map(item => {
+    const row = el("div", ""); row.className = "row";
+    const who = el("span", item[0]); who.append(el("small", item[1]));
+    const del = el("button", "🗑"); del.className = "del"; del.setAttribute("aria-label", "Ўчириш");
+    del.onclick = () => {
+      if (del.textContent === "🗑") { del.textContent = "Ўчирилсинми?"; return; }
+      change(list => list.filter(x => JSON.stringify(x) !== JSON.stringify(item)));
+    };
+    const ed = el("button", "✏️"); ed.className = "del"; ed.setAttribute("aria-label", "Ўзгартириш");
+    ed.onclick = () => {
+      editing = JSON.stringify(item);
+      [$("#nm").value, $("#ph").value, $("#nt").value] = [item[0], item[1], item[2] || ""];
+      $("#st").textContent = "Ўзгартиринг ва «Сақлаш»ни босинг"; $("#nm").focus();
+    };
+    row.append(who, ed, del); return row;
+  }));
+}
+let busy = false, editing = null;
+async function change(edit) {
+  if (busy) return false;
+  busy = true; $("#st").textContent = "Кутинг...";
+  try {
+    const k = $("#cat").value, { sha, data } = await read();
+    if (edit) {
+      data[k] = edit(data[k] || []);
+      await api({ message: "data: " + k, sha, content: enc("const DATA = " + JSON.stringify(data, null, 2) + ";\n") });
+    }
+    store.set($("#key").value.trim());
+    if (typeof DATA !== "undefined") Object.assign(DATA, data);
+    draw(data); numbers();
+    $("#st").textContent = edit ? "Сақланди. Бошқаларда 1–2 дақиқада кўринади." : "";
+    return true;
+  } catch (e) { $("#st").textContent = e.message; return false; }
+  finally { busy = false; }
+}
+document.querySelectorAll(".item").forEach(b => {
+  const k = b.lastChild.textContent;
+  const v = k === "Телефон рақамлар" ? "Рақамлар" : k;
+  $("#cat").add(new Option(k, v));
+});
+$("#admin").onclick = () => { $("#key").value = store.get(); $("#adm").showModal(); if ($("#key").value) change(); };
+$("#cat").onchange = $("#key").onchange = () => { editing = null; $("#nm").value = $("#ph").value = $("#nt").value = ""; $("#al").replaceChildren(); if ($("#key").value) change(); };
+$("#add").onclick = async () => {
+  const item = [$("#nm").value.trim(), $("#ph").value.trim(), $("#nt").value.trim()];
+  if (!$("#key").value.trim() || !item[0] || !item[1]) { $("#st").textContent = "Калит, исм ва телефонни ёзинг"; return; }
+  const old = editing;
+  const save = list => {
+    const i = list.findIndex(x => JSON.stringify(x) === old);
+    return i < 0 ? [...list, item] : list.map((x, n) => n === i ? item : x);
+  };
+  if (await change(save)) editing = null, $("#nm").value = $("#ph").value = $("#nt").value = "";
+};
+$("#out").onclick = () => { store.set(""); $("#key").value = ""; $("#al").replaceChildren(); $("#st").textContent = "Калит ўчирилди"; };
+
+numbers();
+$("#lang").addEventListener("click", numbers);
+fetch("https://raw.githubusercontent.com/mukhammadtojakhmedov-design/Toraqorgon/main/news.json?t=" + Date.now())
+  .then(r => r.ok ? r.json() : []).then(list => {
+    $("#news").replaceChildren(...list.slice(0, 5).map(p => {
+      const a = el("a", p.text.length > 180 ? p.text.slice(0, 180) + "…" : p.text);
+      a.className = "row news"; a.href = p.url; a.target = "_blank";
+      return a;
+    }));
+    $("#newsbox").hidden = !list.length;
+  }).catch(() => {});
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) {
+    $("#who").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
+    $("#ava").textContent = Array.from(u.first_name)[0].toUpperCase();
+  }
+}
 </script>
 </body>
 </html>
