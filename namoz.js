@@ -34,10 +34,57 @@ const MASJIDLAR = [
     return g;
   };
 
+  // Админ сақлаган рўйхат data.js ичида туради
+  const list = () => (typeof DATA !== "undefined" && DATA["Намоз"]) || MASJIDLAR;
+  const isAdmin = () => typeof store !== "undefined" && !!store.get();
+
+  const ed = make("dialog"); ed.id = "nedit";
+  ed.innerHTML = `<h2>Масжид</h2><input placeholder="Масжид номи"><input placeholder="Маҳалла">` +
+    NAMES.map(n => `<label>${n}<input type="time"></label>`).join("") +
+    `<button class="close" id="nsave">Сақлаш</button><button class="close" id="ndel">🗑 Ўчириш</button><p id="nst"></p><form method="dialog"><button class="close">Ёпиш</button></form>`;
+  document.body.append(ed);
+  style.textContent += `#nedit input{width:100%;margin:6px 0;padding:11px;border-radius:12px;border:1px solid #8886;background:var(--bg);color:var(--ink);font:inherit}`;
+
+  let index = -1;
+  const fields = () => [...ed.querySelectorAll("input")];
+  const q = s => ed.querySelector(s);
+  function edit(i) {
+    index = i;
+    const m = list()[i] || ["", "", []];
+    fields().forEach((f, n) => f.value = n < 2 ? m[n] : m[2][n - 2] || "");
+    q("#ndel").hidden = i < 0 || list().length < 2;
+    q("#ndel").textContent = "🗑 Ўчириш"; q("#nst").textContent = "";
+    ed.showModal();
+  }
+  async function save(change) {
+    q("#nsave").disabled = q("#ndel").disabled = true;
+    q("#nst").textContent = "Кутинг...";
+    try {
+      document.querySelector("#key").value = store.get();
+      const { sha, data } = await read();
+      data["Намоз"] = change(data["Намоз"] || MASJIDLAR.slice());
+      await api({ message: "data: Намоз", sha, content: enc("const DATA = " + JSON.stringify(data, null, 2) + ";\n") });
+      if (typeof DATA !== "undefined") Object.assign(DATA, data);
+      ed.close(); draw();
+    } catch (e) { q("#nst").textContent = e.message; }
+    q("#nsave").disabled = q("#ndel").disabled = false;
+  }
+  q("#nsave").onclick = () => {
+    const v = fields().map(f => f.value.trim());
+    if (!v[0] || v.slice(2).some(x => !x)) { q("#nst").textContent = "Номи ва барча вақтларни ёзинг"; return; }
+    const item = [v[0], v[1], v.slice(2)], i = index;
+    save(l => i < 0 ? [...l, item] : l.map((x, n) => n === i ? item : x));
+  };
+  q("#ndel").onclick = () => {
+    if (q("#ndel").textContent === "🗑 Ўчириш") { q("#ndel").textContent = "Ўчирилсинми? Яна босинг"; return; }
+    const i = index;
+    save(l => l.filter((x, n) => n !== i));
+  };
+
   function draw() {
     box.querySelector("h2").textContent = "🕌 " + t("Намоз вақтлари");
     box.querySelector("p").textContent = t("Жамоат намози вақтлари");
-    const mine = MASJIDLAR.find(m => m[0] === saved()) || MASJIDLAR[0];
+    const mine = list().find(m => m[0] === saved()) || list()[0];
     const i = nextOf(mine[2]), left = (mins(mine[2][i]) - now() + 1440) % 1440;
     const h = Math.floor(left / 60);
     box.querySelector("#nnext").replaceChildren(
@@ -45,13 +92,23 @@ const MASJIDLAR = [
       make("h2", t("Кейинги: " + NAMES[i] + " ") + mine[2][i]),
       make("p", t((h ? h + " соат " : "") + left % 60 + " дақиқа қолди")),
       grid(mine[2]));
-    box.querySelector("#nlist").replaceChildren(...MASJIDLAR.map(m => {
+    box.querySelector("#nlist").replaceChildren(...list().map((m, k) => {
       const card = make("article", "", "card");
       const b = make("button", t(m === mine ? "★ Танланган" : "☆ Танлаш"), "chip");
       b.onclick = () => { try { localStorage.setItem("masjid", m[0]); } catch {} draw(); };
       card.append(make("h3", t(m[0])), make("p", t(m[1])), grid(m[2]), b);
+      if (isAdmin()) {
+        const e = make("button", "✏️ Ўзгартириш", "chip");
+        e.onclick = () => edit(k);
+        card.append(e);
+      }
       return card;
     }));
+    if (isAdmin()) {
+      const plus = make("button", "➕ Масжид қўшиш", "call");
+      plus.onclick = () => edit(-1);
+      box.querySelector("#nlist").append(plus);
+    }
   }
 
   const tile = make("button", "", "item");
