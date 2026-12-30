@@ -273,7 +273,8 @@ function gas() {
       $("#rep").showModal();
     };
     const phone = el("a", "📞"); phone.className = "call"; phone.href = link(tel);
-    const act = el("div", ""); act.className = "act"; act.append(say, phone);
+    const act = el("div", ""); act.className = "act"; act.append(say);
+    if (tel) act.append(phone);
     card.append(info, act);
     return card;
   }));
@@ -454,7 +455,7 @@ $("#cat").onchange = $("#key").onchange = () => { editing = null; $("#vf").check
 $("#add").onclick = async () => {
   const item = [$("#nm").value.trim(), $("#ph").value.trim(), $("#nt").value.trim()];
   if ($("#vf").checked) item.push(1);
-  if (!$("#key").value.trim() || !item[0] || !item[1]) { $("#st").textContent = "Калит, исм ва телефонни ёзинг"; return; }
+  if (!$("#key").value.trim() || !item[0] || (!item[1] && $("#cat").value !== "Заправкалар")) { $("#st").textContent = "Калит, исм ва телефонни ёзинг"; return; }
   const old = editing;
   const save = list => {
     const i = list.findIndex(x => JSON.stringify(x) === old);
