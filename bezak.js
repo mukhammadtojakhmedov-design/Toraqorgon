@@ -16,7 +16,7 @@
   const img = new Image();
   img.id = "logo"; img.alt = "";
   img.onload = () => top.prepend(img);
-  img.src = "logo.jpg";
+  img.src = "Logo.jpg";
 
   const weather = add(pills, "span", "", "pill"), usd = add(pills, "span", "", "pill");
   weather.hidden = usd.hidden = true;
