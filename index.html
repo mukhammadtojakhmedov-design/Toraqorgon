@@ -53,6 +53,21 @@ section{box-shadow:0 8px 24px #1b2a5a14}
 .folder{background:var(--bg);border-radius:18px;padding:14px 4px;text-align:center;font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
 .folder i{display:block;font-style:normal;font-size:30px;margin-bottom:6px}
 .folder small{display:block;color:var(--mut);font-weight:400;margin-top:4px}
+#nums{margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;padding:0 0 24px;background:var(--bg)}
+.nhead{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;padding:calc(16px + env(safe-area-inset-top)) 14px 18px}
+.nhead .top{margin-bottom:14px}
+.nhead h2{margin:0}
+#nq{margin:0;border:0;border-radius:18px;padding:16px;background:var(--card)}
+#folders{display:flex;gap:8px;overflow-x:auto;padding:12px}
+.chip{flex:none;white-space:nowrap;background:var(--card);border-radius:30px;padding:11px 16px;font-weight:600}
+.chip.on{background:var(--blue);color:#fff}
+#ncount{color:var(--mut);padding:0 14px 10px}
+#found{padding:0 12px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #1b2a5a14;overflow-wrap:anywhere}
+#box .card{background:var(--bg)}
+.card h3{font-size:17px}
+.card p{color:var(--mut);margin-top:6px}
+.call{display:inline-block;margin-top:12px;padding:13px 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -110,11 +125,16 @@ section{box-shadow:0 8px 24px #1b2a5a14}
   <form method="dialog"><button class="close">Ёпиш</button></form>
 </dialog>
 <dialog id="nums">
-  <h2 id="nh"></h2>
-  <input id="nq" type="search">
+  <div class="nhead">
+    <div class="top">
+      <form method="dialog"><button class="btn" id="nback" aria-label="Орқага">←</button></form>
+      <div><h2 id="nh"></h2><p id="ntotal"></p></div>
+    </div>
+    <input id="nq" type="search">
+  </div>
   <div id="folders"></div>
+  <p id="ncount"></p>
   <div id="found"></div>
-  <form method="dialog"><button class="close">Ёпиш</button></form>
 </dialog>
 <dialog id="box"><h2 id="bt"></h2><div id="bl"></div><form method="dialog"><button class="close">Ёпиш</button></form></dialog>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
@@ -133,10 +153,12 @@ document.querySelectorAll("[data-channel]").forEach(a => { a.href = CHANNEL; a.t
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 const link = v => v.trim().startsWith("@") ? "https://t.me/" + encodeURIComponent(v.trim().slice(1)) : "tel:" + v.replace(/[^+\d]/g, "");
 function contact([name, tel, note], t = x => x) {
-  const row = el("a", ""); row.className = "row"; row.href = link(tel);
-  const who = el("span", t(name)); who.append(el("small", t(note || "")));
-  row.append(who, el("b", tel));
-  return row;
+  const card = el("article", ""); card.className = "card";
+  card.append(el("h3", t(name)));
+  if (note) card.append(el("p", t(note)));
+  const call = el("a", "📞 " + tel); call.className = "call"; call.href = link(tel);
+  card.append(call);
+  return card;
 }
 const FOLDERS = [["🍽️","Кафе ва ресторанлар"],["🍲","Ошхоналар"],["🛍️","Дўконлар"],["🔧","Усталар","Усталар"],["🩺","Шифокорлар"],["🚕","Такси","Такси"],["💇","Гўзаллик"],["🏗️","Қурилиш"],["🎓","Таълим"],["⚽","Спорт"],["📦","Етказиб бериш"],["📁","Бошқа","Рақамлар"]]
   .map(([icon, name, key]) => ({ icon, name, key: key || "Рақам: " + name }));
@@ -148,24 +170,29 @@ function showList(title, list) {
   if (!list.length) $("#bl").append(el("p", t("Ҳозирча маълумот йўқ")));
   $("#box").showModal();
 }
+let folder = null;
 function numbers() {
   const t = x => latin ? tr(x) : x;
   const q = $("#nq").value.trim().toLowerCase();
+  const all = FOLDERS.flatMap(f => items(f.key));
   $("#nh").textContent = t("Телефон рақамлар");
+  $("#ntotal").textContent = all.length + t(" та рақам");
   $("#nq").placeholder = t("Нима керак? Исм ёки касб");
-  $("#nums .close").textContent = t("Ёпиш");
-  $("#folders").hidden = !!q;
-  $("#folders").replaceChildren(...FOLDERS.map(f => {
-    const b = el("button", ""); b.className = "folder";
-    b.append(el("i", f.icon), t(f.name), el("small", items(f.key).length + t(" та")));
-    b.onclick = () => showList(f.name, items(f.key));
+  $("#folders").replaceChildren(...[null, ...FOLDERS].map(f => {
+    const b = el("button", f ? f.icon + " " + t(f.name) : t("Ҳаммаси"));
+    b.className = f === folder ? "chip on" : "chip";
+    b.onclick = () => {
+      const x = $("#folders").scrollLeft;
+      folder = f; numbers(); $("#folders").scrollLeft = x;
+    };
     return b;
   }));
-  const found = q ? FOLDERS.flatMap(f => items(f.key)).filter(x => (x.join(" ") + " " + tr(x.join(" "))).toLowerCase().includes(q)) : [];
-  $("#found").replaceChildren(...found.map(x => contact(x, t)));
-  if (q && !found.length) $("#found").append(el("p", t("Топилмади")));
+  const list = (folder ? items(folder.key) : all)
+    .filter(x => (x.join(" ") + " " + tr(x.join(" "))).toLowerCase().includes(q));
+  $("#ncount").textContent = list.length ? t(folder ? folder.name : "Ҳаммаси") + ": " + list.length + t(" та") : t("Ҳозирча маълумот йўқ");
+  $("#found").replaceChildren(...list.map(x => contact(x, t)));
 }
-function openNumbers(e) { if (e) e.preventDefault(); $("#nq").value = ""; numbers(); $("#nums").showModal(); }
+function openNumbers(e) { if (e) e.preventDefault(); $("#nq").value = ""; folder = null; numbers(); $("#nums").showModal(); }
 document.querySelectorAll(".item").forEach(b => {
   const key = b.lastChild.textContent;
   b.onclick = () => {
