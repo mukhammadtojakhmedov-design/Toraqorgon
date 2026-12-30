@@ -111,10 +111,24 @@ const MASJIDLAR = [
     }
   }
 
-  const tile = make("button", "", "item");
-  tile.style.setProperty("--c", "#0a6347");
-  tile.append(make("i", "🕌"), "Намоз вақтлари");
-  tile.onclick = () => { draw(); box.showModal(); };
-  document.querySelector("#services").append(tile);
-  setInterval(() => { if (box.open) draw(); }, 30000);
+  // Бош саҳифадаги карта
+  style.textContent += `#ncard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #1b2a5a14}
+#ncard i{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;font-style:normal;font-size:26px;background:#2a9d4b1f}
+#ncard span{flex:1;min-width:0;display:block}#ncard small{display:block;color:var(--mut);font-size:13px}
+#ncard b{font-size:18px}#ncard em{font-style:normal;font-weight:600;color:#12805c}#ncard s{text-decoration:none;font-size:24px;color:var(--mut)}`;
+  const home = make("button"); home.id = "ncard";
+  home.onclick = () => { draw(); box.showModal(); };
+  document.querySelector("#services").closest("section").after(home);
+  function card() {
+    const m = list().find(x => x[0] === saved()) || list()[0];
+    const i = nextOf(m[2]), left = (mins(m[2][i]) - now() + 1440) % 1440, h = Math.floor(left / 60);
+    const info = make("span");
+    info.append(make("small", t("Намоз вақтлари · " + m[0])), make("b", t(NAMES[i]) + " " + m[2][i]),
+      make("em", t(" · " + (h ? h + " соат " : "") + left % 60 + " дақиқа қолди")));
+    home.replaceChildren(make("i", "🕌"), info, make("s", "›"));
+  }
+  card();
+  box.addEventListener("close", card);
+  document.querySelector("#lang").addEventListener("click", card);
+  setInterval(() => { card(); if (box.open) draw(); }, 30000);
 })();
