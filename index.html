@@ -93,6 +93,12 @@ section{box-shadow:0 8px 24px #1b2a5a14}
 #fu{margin-top:10px}
 #adm #fu input{width:auto;margin:0 6px 0 0}
 #fu label{display:inline-block;margin-right:16px}
+.item i{color:var(--c)}
+.item i svg{width:28px;height:28px}
+nav svg{width:24px;height:24px;display:block;margin:0 auto 3px}
+.item{position:relative}
+.item[data-n]::after{content:attr(data-n);position:absolute;top:-6px;right:2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d93a40;color:#fff;font-size:12px;line-height:22px;font-weight:700}
+#ncard i{font-size:0!important;background:#2a9d4b1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312805c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21h16M6 21v-8c0-3 3-4 6-7 3 3 6 4 6 7v8M12 6V3M10 21v-3a2 2 0 0 1 4 0v3'/%3E%3C/svg%3E") center/28px no-repeat!important}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -119,6 +125,7 @@ section{box-shadow:0 8px 24px #1b2a5a14}
   <section id="newsbox" hidden><h2>Янгиликлар</h2><div id="news"></div></section>
   <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
   <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
+  <section><h2>Олди-сотди</h2><div class="grid" id="sales"></div></section>
   <section id="numbers"><h2>Тезкор хизматлар</h2>
     <a class="row" href="tel:101">Ёнғин хавфсизлиги <b>101</b></a>
     <a class="row" href="tel:102">Милиция <b>102</b></a>
@@ -191,9 +198,36 @@ const CHANNEL = "https://t.me/TORAQORGON2";
 const $ = s => document.querySelector(s);
 const fill = (id, list) => $(id).innerHTML = list.map(([icon, name, color]) =>
   `<button class="item" style="--c:${color}"><i>${icon}</i>${name}</button>`).join("");
+// Чизиқли иконкалар
+const P = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.5-4.5"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
+  heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+  phone:'<path d="M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  wrench:'<path d="M15 3a6 6 0 0 0-5.500 8L3 17.500 6.500 21l6.500-6.500a6 6 0 0 0 8-7.500l-4 4-4-4 4-4z"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 13h2a2 2 0 0 1 2 2v2a1.500 1.500 0 0 0 3 0V8l-3-3"/>',
+  home:'<path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/>',
+  car:'<path d="M4 17v-5l2-6h12l2 6v5zM4 12h16M7 17v3M17 17v3"/>',
+  horn:'<path d="M3 10v4h4l10 5V5L7 10zM7 14l1 6h3M20 9v6"/>',
+  cup:'<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H4a3 4 0 0 0 4 6M17 5h3a3 4 0 0 1-4 6M12 14v6M8 21h8"/>',
+  key:'<circle cx="7.500" cy="15.500" r="4.500"/><path d="m11 12 9-9M16 7l3 3"/>',
+  map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+  shop:'<path d="M4 10v11h16V10M3 10l2-7h14l2 7zM9 21v-6h6v6"/>',
+  list:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+};
+const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+fill("#sales", [["home","Уй сотилади","#7b52d9"],["key","Ижарага","#2f7de1"],["map","Ер участка","#2a9d4b"],["shop","Нотурар жой","#c2500c"]].map(([i,n,c]) => [ic(i),n,c]));
 fill("#ads", [["🔍","Йўқотма","#e5484d"],["✅","Топилма","#2a9d4b"],["💼","Вакансия","#3461d1"],["🕌","Жаноза","#56617a"]]);
 fill("#services", [["📞","Телефон рақамлар","#0f8b8d"],["🔧","Усталар","#0f8b8d"],["⚡","Коммунал","#e8710a"],["⛽","Заправкалар","#0f8b8d"],["🏡","Дачалар","#2f7de1"],["🚕","Такси","#e8a10a"],["📢","Реклама","#7b52d9"],["🏟️","Стадионлар","#2a9d4b"]]);
 
+const icons = ["search","check","bag","heart","phone","wrench","bolt","fuel","home","car","horn","cup"];
+document.querySelectorAll("#ads .item i, #services .item i").forEach((i, n) => i.innerHTML = ic(icons[n]));
+["home","list",null,"phone","horn"].forEach((n, k) => {
+  const a = document.querySelectorAll("nav a")[k];
+  if (n) { a.querySelector("br")?.remove(); a.firstChild.textContent = a.firstChild.textContent.replace(/^[^А-Яа-я]+/, ""); a.insertAdjacentHTML("afterbegin", ic(n)); }
+});
 document.querySelectorAll("[data-channel]").forEach(a => { a.href = CHANNEL; a.target = "_blank"; });
 
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
@@ -320,6 +354,10 @@ function showList(title, list) {
 }
 let folder = null;
 function numbers() {
+  document.querySelectorAll("#sales .item").forEach((b, k) => {
+    const n = items(["Уй сотилади","Ижарага","Ер участка","Нотурар жой"][k]).length;
+    if (n) b.dataset.n = n; else delete b.dataset.n;
+  });
   const t = x => latin ? tr(x) : x;
   const q = $("#nq").value.trim().toLowerCase();
   const all = FOLDERS.flatMap(f => items(f.key));
@@ -517,7 +555,7 @@ if (tg) {
   }
 }
 </script>
-  <script src="namoz.js"></script>
-  <script src="bezak.js"></script>
+  <script>document.write('<script src="namoz.js?t='+Date.now()+'"><\/script>')</script>
+  <script>document.write('<script src="bezak.js?t='+Date.now()+'"><\/script>')</script>
 </body>
 </html>
