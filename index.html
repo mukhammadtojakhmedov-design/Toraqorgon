@@ -48,6 +48,11 @@ header{border-radius:0 0 32px 32px}
 .welcome small{display:block;opacity:.85;font-size:13px}
 .welcome b{font-size:20px}
 section{box-shadow:0 8px 24px #1b2a5a14}
+#nq{width:100%;padding:13px;border-radius:14px;border:1px solid #8886;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:12px}
+#folders{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.folder{background:var(--bg);border-radius:18px;padding:14px 4px;text-align:center;font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.folder i{display:block;font-style:normal;font-size:30px;margin-bottom:6px}
+.folder small{display:block;color:var(--mut);font-weight:400;margin-top:4px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -79,7 +84,6 @@ section{box-shadow:0 8px 24px #1b2a5a14}
     <a class="row" href="tel:102">Милиция <b>102</b></a>
     <a class="row" href="tel:103">Тез ёрдам <b>103</b></a>
     <a class="row" href="tel:104">Газ хизмати <b>104</b></a>
-    <div id="mine"></div>
   </section>
   <button id="admin" class="close">⚙️ Админ</button>
 </main>
@@ -105,6 +109,13 @@ section{box-shadow:0 8px 24px #1b2a5a14}
   <button class="close" id="out">Калитни ўчириш</button>
   <form method="dialog"><button class="close">Ёпиш</button></form>
 </dialog>
+<dialog id="nums">
+  <h2 id="nh"></h2>
+  <input id="nq" type="search">
+  <div id="folders"></div>
+  <div id="found"></div>
+  <form method="dialog"><button class="close">Ёпиш</button></form>
+</dialog>
 <dialog id="box"><h2 id="bt"></h2><div id="bl"></div><form method="dialog"><button class="close">Ёпиш</button></form></dialog>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
@@ -127,14 +138,38 @@ function contact([name, tel, note], t = x => x) {
   row.append(who, el("b", tel));
   return row;
 }
-function numbers() {
-  const list = (typeof DATA !== "undefined" && DATA["Рақамлар"]) || [];
-  $("#mine").replaceChildren(...list.map(x => contact(x, latin ? tr : undefined)));
+const FOLDERS = [["🍽️","Кафе ва ресторанлар"],["🍲","Ошхоналар"],["🛍️","Дўконлар"],["🔧","Усталар","Усталар"],["🩺","Шифокорлар"],["🚕","Такси","Такси"],["💇","Гўзаллик"],["🏗️","Қурилиш"],["🎓","Таълим"],["⚽","Спорт"],["📦","Етказиб бериш"],["📁","Бошқа","Рақамлар"]]
+  .map(([icon, name, key]) => ({ icon, name, key: key || "Рақам: " + name }));
+const items = key => (typeof DATA !== "undefined" && DATA[key]) || [];
+function showList(title, list) {
+  const t = x => latin ? tr(x) : x;
+  $("#bt").textContent = t(title);
+  $("#bl").replaceChildren(...list.map(x => contact(x, t)));
+  if (!list.length) $("#bl").append(el("p", t("Ҳозирча маълумот йўқ")));
+  $("#box").showModal();
 }
+function numbers() {
+  const t = x => latin ? tr(x) : x;
+  const q = $("#nq").value.trim().toLowerCase();
+  $("#nh").textContent = t("Телефон рақамлар");
+  $("#nq").placeholder = t("Нима керак? Исм ёки касб");
+  $("#nums .close").textContent = t("Ёпиш");
+  $("#folders").hidden = !!q;
+  $("#folders").replaceChildren(...FOLDERS.map(f => {
+    const b = el("button", ""); b.className = "folder";
+    b.append(el("i", f.icon), t(f.name), el("small", items(f.key).length + t(" та")));
+    b.onclick = () => showList(f.name, items(f.key));
+    return b;
+  }));
+  const found = q ? FOLDERS.flatMap(f => items(f.key)).filter(x => (x.join(" ") + " " + tr(x.join(" "))).toLowerCase().includes(q)) : [];
+  $("#found").replaceChildren(...found.map(x => contact(x, t)));
+  if (q && !found.length) $("#found").append(el("p", t("Топилмади")));
+}
+function openNumbers(e) { if (e) e.preventDefault(); $("#nq").value = ""; numbers(); $("#nums").showModal(); }
 document.querySelectorAll(".item").forEach(b => {
   const key = b.lastChild.textContent;
   b.onclick = () => {
-    if (key === "Телефон рақамлар") return $("#numbers").scrollIntoView({behavior:"smooth"});
+    if (key === "Телефон рақамлар") return openNumbers();
     const t = x => latin ? tr(x) : x;
     const list = (typeof DATA !== "undefined" && DATA[key]) || [];
     $("#bt").textContent = t(key);
@@ -167,7 +202,7 @@ $("#lang").onclick = () => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; saved = [];
     while (n = w.nextNode()) {
-      if (n.parentElement.closest("script,#lang,#box,#adm,#who")) continue;
+      if (n.parentElement.closest("script,#lang,#box,#adm,#who,#nums")) continue;
       saved.push([n, n.data]); n.data = tr(n.data);
     }
   } else saved.forEach(([n, t]) => n.data = t);
@@ -266,6 +301,13 @@ $("#out").onclick = () => { store.set(""); $("#key").value = ""; $("#al").replac
 
 numbers();
 $("#lang").addEventListener("click", numbers);
+$("#nq").oninput = numbers;
+document.querySelector('nav a[href="#numbers"]').onclick = openNumbers;
+FOLDERS.forEach(f => {
+  if (![...$("#cat").options].some(o => o.value === f.key)) $("#cat").add(new Option("📞 " + f.name, f.key));
+});
+const other = [...$("#cat").options].find(o => o.value === "Рақамлар");
+if (other) other.textContent = "📞 Бошқа";
 fetch("https://raw.githubusercontent.com/mukhammadtojakhmedov-design/Toraqorgon/main/news.json?t=" + Date.now())
   .then(r => r.ok ? r.json() : []).then(list => {
     $("#news").replaceChildren(...list.slice(0, 5).map(p => {
