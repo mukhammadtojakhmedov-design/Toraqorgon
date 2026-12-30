@@ -1,0 +1,41 @@
+name: news
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kanaldan yangiliklarni olish
+        run: |
+          cat > /tmp/news.py <<'PY'
+          import html, json, re, urllib.request
+          req = urllib.request.Request("https://t.me/s/TORAQORGON2", headers={"User-Agent": "Mozilla/5.0"})
+          page = urllib.request.urlopen(req, timeout=30).read().decode()
+          posts = []
+          for block in page.split('data-post="')[1:]:
+              post = block.split('"', 1)[0]
+              m = re.search(r'class="tgme_widget_message_text js-message_text"[^>]*>(.*?)</div>', block, re.S)
+              if not m:
+                  continue
+              text = re.sub(r"<br\s*/?>", "\n", m.group(1))
+              text = html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+              if text:
+                  posts.append({"url": "https://t.me/" + post, "text": text[:600]})
+          if posts:
+              with open("news.json", "w", encoding="utf-8") as f:
+                  json.dump(posts[::-1][:10], f, ensure_ascii=False, indent=1)
+          print(len(posts), "ta post")
+          PY
+          python3 /tmp/news.py
+      - name: Saqlash
+        run: |
+          [ -f news.json ] || exit 0
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || (git commit -m "news" && git push)
