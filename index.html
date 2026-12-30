@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тўрақўрғон</title>
+<style>
+:root{--blue:#173fae;--blue2:#1d63c9;--bg:#e9edf5;--card:#fff;--ink:#121a33;--mut:#5b6478;color-scheme:light}
+:root[data-theme=dark]{--bg:#0d1326;--card:#19213b;--ink:#eef1fa;--mut:#a5aec6;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,Roboto,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+a,button{color:inherit;text-decoration:none;font:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:520px;margin:auto}
+header{background:linear-gradient(160deg,var(--blue),var(--blue2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 14px 52px}
+.top{display:flex;gap:8px;align-items:center}
+.top div{flex:1;min-width:0}
+h1{font-size:21px;text-transform:uppercase}
+.top p{opacity:.85;font-size:13px}
+.btn{background:#ffffff24;border-radius:14px;height:42px;min-width:42px;padding:0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill{background:#ffffff1f;border-radius:30px;padding:8px 14px;font-weight:600}
+.search{width:100%;border:0;border-radius:18px;padding:16px;font:inherit;background:var(--card);color:var(--ink)}
+main{padding:0 12px;margin-top:-34px}
+section{background:var(--card);border-radius:24px;padding:18px 12px;margin-bottom:12px}
+h2{font-size:19px;margin:0 6px 14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
+.item{text-align:center;font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.item i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 7px;border-radius:19px;font-style:normal;font-size:26px;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.row{display:flex;justify-content:space-between;padding:15px 6px;border-top:1px solid #8883}
+.row b{color:var(--blue2);font-size:17px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;justify-content:space-around;align-items:center;padding:10px 4px calc(10px + env(safe-area-inset-bottom));font-size:12px;text-align:center;color:var(--mut)}
+nav .plus{background:var(--blue);color:#fff;width:58px;height:58px;border-radius:20px;font-size:32px;line-height:58px;margin-top:-30px}
+dialog{margin:auto;width:min(92vw,480px);max-height:80vh;border:0;border-radius:22px;padding:18px 14px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.row{gap:10px;align-items:center}
+.row small{display:block;color:var(--mut)}
+.close{width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--blue);color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <div><h1>Тўрақўрғон</h1><p id="hello">Ассалому алайкум!</p></div>
+    <button class="btn" id="lang">Lotin</button>
+    <button class="btn" id="theme" aria-label="Тунги режим">🌙</button>
+    <a class="btn" data-channel style="display:grid;place-items:center" aria-label="Канал">💬</a>
+  </div>
+  <div class="pills">
+    <span class="pill" id="weather" hidden></span>
+    <span class="pill" id="usd" hidden></span>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Нима қидиряпсиз?">
+</header>
+<main>
+  <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
+  <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
+  <section id="numbers"><h2>Тезкор хизматлар</h2>
+    <a class="row" href="tel:101">Ёнғин хавфсизлиги <b>101</b></a>
+    <a class="row" href="tel:102">Милиция <b>102</b></a>
+    <a class="row" href="tel:103">Тез ёрдам <b>103</b></a>
+    <a class="row" href="tel:104">Газ хизмати <b>104</b></a>
+  </section>
+</main>
+</div>
+<nav>
+  <a href="#">🏠<br>Асосий</a>
+  <a href="#ads">📋<br>Эълонлар</a>
+  <a class="plus" data-channel aria-label="Эълон бериш">+</a>
+  <a href="#numbers">📞<br>Рақамлар</a>
+  <a data-channel>📣<br>Канал</a>
+</nav>
+<dialog id="box"><h2 id="bt"></h2><div id="bl"></div><form method="dialog"><button class="close">Ёпиш</button></form></dialog>
+<script src="data.js"></script>
+<script>
+// Каналингиз манзилини шу ерга ёзинг
+const CHANNEL = "https://t.me/KANAL_NOMI";
+
+const $ = s => document.querySelector(s);
+const fill = (id, list) => $(id).innerHTML = list.map(([icon, name, color]) =>
+  `<button class="item" style="--c:${color}"><i>${icon}</i>${name}</button>`).join("");
+fill("#ads", [["🔍","Йўқотма","#e5484d"],["✅","Топилма","#2a9d4b"],["💼","Вакансия","#3461d1"],["🕌","Жаноза","#56617a"]]);
+fill("#services", [["📞","Телефон рақамлар","#0f8b8d"],["🔧","Усталар","#0f8b8d"],["⚡","Коммунал","#e8710a"],["⛽","Заправкалар","#0f8b8d"],["🏡","Дачалар","#2f7de1"],["🚕","Такси","#e8a10a"],["📢","Реклама","#7b52d9"],["🏟️","Стадионлар","#2a9d4b"]]);
+
+document.querySelectorAll("[data-channel]").forEach(a => { a.href = CHANNEL; a.target = "_blank"; });
+
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+document.querySelectorAll(".item").forEach(b => {
+  const key = b.lastChild.textContent;
+  b.onclick = () => {
+    if (key === "Телефон рақамлар") return $("#numbers").scrollIntoView({behavior:"smooth"});
+    const t = x => latin ? tr(x) : x;
+    const list = (typeof DATA !== "undefined" && DATA[key]) || [];
+    $("#bt").textContent = t(key);
+    $("#bl").replaceChildren(...list.map(([name, tel, note]) => {
+      const row = el("a", ""); row.className = "row"; row.href = "tel:" + tel.replace(/[^+\d]/g, "");
+      const who = el("span", t(name)); who.append(el("small", t(note || "")));
+      row.append(who, el("b", tel));
+      return row;
+    }));
+    if (!list.length) $("#bl").append(el("p", t("Ҳозирча маълумот йўқ")));
+    $("#box").showModal();
+  };
+});
+
+$("#q").oninput = e => {
+  const v = e.target.value.toLowerCase();
+  document.querySelectorAll(".item,main .row").forEach(x => x.hidden = !x.textContent.toLowerCase().includes(v));
+};
+
+$("#theme").onclick = () => {
+  const d = document.documentElement;
+  d.dataset.theme = d.dataset.theme === "dark" ? "" : "dark";
+};
+
+const map = {а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ц:"s",ч:"ch",ш:"sh",ъ:"’",ь:"",э:"e",ю:"yu",я:"ya",ў:"o‘",қ:"q",ғ:"g‘",ҳ:"h"};
+const tr = s => s.replace(/(^|[^а-яёўқғҳ])е/gi, (m, p) => p + (m.endsWith("Е") ? "Ye" : "ye"))
+  .replace(/[а-яёўқғҳ]/gi, c => {
+    const l = map[c.toLowerCase()] ?? c;
+    return c === c.toLowerCase() ? l : l.charAt(0).toUpperCase() + l.slice(1);
+  });
+let latin = false, saved = [];
+$("#lang").onclick = () => {
+  latin = !latin;
+  if (latin) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; saved = [];
+    while (n = w.nextNode()) {
+      if (n.parentElement.closest("script,#lang,#box")) continue;
+      saved.push([n, n.data]); n.data = tr(n.data);
+    }
+  } else saved.forEach(([n, t]) => n.data = t);
+  $("#q").placeholder = latin ? "Nima qidiryapsiz?" : "Нима қидиряпсиз?";
+  $("#box .close").textContent = latin ? "Yopish" : "Ёпиш";
+  $("#lang").textContent = latin ? "Кирилл" : "Lotin";
+};
+
+fetch("https://api.open-meteo.com/v1/forecast?latitude=41.00&longitude=71.51&current=temperature_2m")
+  .then(r => r.json()).then(d => {
+    $("#weather").textContent = "🌤 " + Math.round(d.current.temperature_2m) + "°";
+    $("#weather").hidden = false;
+  }).catch(() => {});
+fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/")
+  .then(r => r.json()).then(d => {
+    $("#usd").textContent = "1$ = " + Math.round(d[0].Rate).toLocaleString("ru") + " сўм";
+    $("#usd").hidden = false;
+  }).catch(() => {});
+</script>
+</body>
+</html>
