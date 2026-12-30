@@ -1,7 +1,7 @@
 (() => {
   const top = document.querySelector("header .top"), pills = document.querySelector("header .pills");
   const style = document.createElement("style");
-  style.textContent = `#weather,#usd{display:none!important}
+  style.textContent = `#weather,#usd,#newsbox{display:none!important}
 #logo{width:52px;height:52px;border-radius:16px;object-fit:cover;flex:none;border:2px solid #ffffff55}
 .pill small{opacity:.75;font-weight:500;margin-left:6px}
 .up{color:#7dffa0;margin-left:6px}.down{color:#ff9a9a;margin-left:6px}`;
