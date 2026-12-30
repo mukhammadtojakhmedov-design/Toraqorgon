@@ -90,6 +90,9 @@ section{box-shadow:0 8px 24px #1b2a5a14}
 .pick button.on{border-color:var(--blue2);background:#1d63c922}
 #rnote{width:100%;padding:14px;border-radius:14px;border:1px solid #8886;background:var(--bg);color:var(--ink);font:inherit}
 .close:disabled{opacity:.5}
+#fu{margin-top:10px}
+#adm #fu input{width:auto;margin:0 6px 0 0}
+#fu label{display:inline-block;margin-right:16px}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -140,6 +143,7 @@ section{box-shadow:0 8px 24px #1b2a5a14}
   <input id="nm" placeholder="Исми ёки номи">
   <input id="ph" type="text" placeholder="Телефон ёки @username">
   <input id="nt" placeholder="Изоҳ">
+  <div id="fu" hidden><label><input type="checkbox" value="Метан">🟢 Метан</label><label><input type="checkbox" value="Пропан">🔵 Пропан</label><label><input type="checkbox" value="Бензин">🟠 Бензин</label></div>
   <label><input id="vf" type="checkbox">Кўк белги (тасдиқланган)</label>
   <button class="close" id="add">Сақлаш</button>
   <p id="st" role="status"></p>
@@ -237,6 +241,11 @@ function contact([name, tel, note, ok], t = x => x) {
   }
   return card;
 }
+// Белгиланмаган эски ёзувларда ёнилғи тури матндан аниқланади
+const fuelsOf = x => x[4] || FUELS.filter(f => f[2].test(x[0] + " " + (x[2] || ""))).map(f => f[0]);
+const boxes = () => [...document.querySelectorAll("#fu input")];
+const setFuels = list => boxes().forEach(c => c.checked = list.includes(c.value));
+const showFuels = () => $("#fu").hidden = $("#cat").value !== "Заправкалар";
 function gas() {
   const t = x => latin ? tr(x) : x;
   const all = items("Заправкалар"), st = ratings.gas || {};
@@ -251,13 +260,16 @@ function gas() {
     b.onclick = () => { fuel = f; gas(); };
     return b;
   }));
-  const list = all.filter(x => !fuel || fuel[2].test(x[0] + " " + (x[2] || "")));
-  $("#glist").replaceChildren(...list.map(([name, tel, note]) => {
+  const list = all.filter(x => !fuel || fuelsOf(x).includes(fuel[0]));
+  $("#glist").replaceChildren(...list.map(item => {
+    const [name, tel, note] = item;
     const r = fresh([name]), old = st["g:" + name];
     const card = el("article", ""); card.className = "card";
     const badge = el("span", t(r ? (r.open ? "🟢 Очиқ" : "🔴 Ёпиқ") : "Маълумот йўқ"));
     badge.className = "badge" + (r ? (r.open ? " open" : " shut") : "");
     card.append(el("h3", t(name)), badge);
+    const tags = fuelsOf(item).map(n => FUELS.find(f => f[0] === n)[1] + " " + t(n));
+    if (tags.length) card.append(el("p", tags.join("   ")));
     if (note) card.append(el("p", "📍 " + t(note)));
     const info = el("div", ""); info.className = "info";
     info.append(el("p", r ? Math.max(1, Math.round((Date.now() - r.time) / 60000)) + t(" дақиқа олдин") + (r.note ? ": " + r.note : "") : t("Сўнгги 3 соатда хабар йўқ")));
@@ -422,6 +434,7 @@ function draw(data) {
       editing = JSON.stringify(item);
       [$("#nm").value, $("#ph").value, $("#nt").value] = [item[0], item[1], item[2] || ""];
       $("#vf").checked = !!item[3];
+      setFuels(fuelsOf(item));
       $("#st").textContent = "Ўзгартиринг ва «Сақлаш»ни босинг"; $("#nm").focus();
     };
     row.append(who, ed, del); return row;
@@ -450,18 +463,22 @@ document.querySelectorAll(".item").forEach(b => {
   const v = k === "Телефон рақамлар" ? "Рақамлар" : k;
   $("#cat").add(new Option(k, v));
 });
-$("#admin").onclick = () => { $("#key").value = store.get(); $("#adm").showModal(); if ($("#key").value) change(); };
-$("#cat").onchange = $("#key").onchange = () => { editing = null; $("#vf").checked = false; $("#nm").value = $("#ph").value = $("#nt").value = ""; $("#al").replaceChildren(); if ($("#key").value) change(); };
+$("#admin").onclick = () => { $("#key").value = store.get(); showFuels(); $("#adm").showModal(); if ($("#key").value) change(); };
+$("#cat").onchange = $("#key").onchange = () => { editing = null; showFuels(); setFuels([]); $("#vf").checked = false; $("#nm").value = $("#ph").value = $("#nt").value = ""; $("#al").replaceChildren(); if ($("#key").value) change(); };
 $("#add").onclick = async () => {
   const item = [$("#nm").value.trim(), $("#ph").value.trim(), $("#nt").value.trim()];
-  if ($("#vf").checked) item.push(1);
+  const picked = boxes().filter(c => c.checked).map(c => c.value);
+  if ($("#cat").value === "Заправкалар") {
+    if (!picked.length) { $("#st").textContent = "Ёнилғи турини белгиланг"; return; }
+    item.push($("#vf").checked ? 1 : 0, picked);
+  } else if ($("#vf").checked) item.push(1);
   if (!$("#key").value.trim() || !item[0] || (!item[1] && $("#cat").value !== "Заправкалар")) { $("#st").textContent = "Калит, исм ва телефонни ёзинг"; return; }
   const old = editing;
   const save = list => {
     const i = list.findIndex(x => JSON.stringify(x) === old);
     return i < 0 ? [...list, item] : list.map((x, n) => n === i ? item : x);
   };
-  if (await change(save)) editing = null, $("#vf").checked = false, $("#nm").value = $("#ph").value = $("#nt").value = "";
+  if (await change(save)) setFuels([]), editing = null, $("#vf").checked = false, $("#nm").value = $("#ph").value = $("#nt").value = "";
 };
 $("#out").onclick = () => { store.set(""); $("#key").value = ""; $("#al").replaceChildren(); $("#st").textContent = "Калит ўчирилди"; };
 
