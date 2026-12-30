@@ -99,6 +99,9 @@ nav svg{width:24px;height:24px;display:block;margin:0 auto 3px}
 .item{position:relative}
 .item[data-n]::after{content:attr(data-n);position:absolute;top:-6px;right:2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#d93a40;color:#fff;font-size:12px;line-height:22px;font-weight:700}
 #ncard i{font-size:0!important;background:#2a9d4b1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312805c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21h16M6 21v-8c0-3 3-4 6-7 3 3 6 4 6 7v8M12 6V3M10 21v-3a2 2 0 0 1 4 0v3'/%3E%3C/svg%3E") center/28px no-repeat!important}
+#chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+#res .card{background:var(--card)}
+main.finding>:not(#res){display:none}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -120,8 +123,10 @@ nav svg{width:24px;height:24px;display:block;margin:0 auto 3px}
     <span class="pill" id="usd" hidden></span>
   </div>
   <input class="search" id="q" type="search" placeholder="Нима қидиряпсиз?">
+  <div id="chips"><button class="pill">🚕 Такси</button><button class="pill">⛽ Метан</button><button class="pill">💊 Дорихона</button><button class="pill">🔧 Уста</button></div>
 </header>
 <main>
+  <div id="res" hidden></div>
   <section id="newsbox" hidden><h2>Янгиликлар</h2><div id="news"></div></section>
   <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
   <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
@@ -393,10 +398,36 @@ document.querySelectorAll(".item").forEach(b => {
   };
 });
 
-$("#q").oninput = e => {
-  const v = e.target.value.toLowerCase();
-  document.querySelectorAll(".item,main .row").forEach(x => x.hidden = !x.textContent.toLowerCase().includes(v));
-};
+// Барча рақам ва эълонлар ичидан қидириш (лотинча ҳам, кириллча ҳам)
+const norm = v => tr(String(v)).toLowerCase().replace(/[‘’'ʻ`]/g, "");
+function search() {
+  const q = norm($("#q").value.trim()), t = x => latin ? tr(x) : x;
+  $("main").classList.toggle("finding", !!q);
+  $("#res").hidden = !q;
+  if (!q) return;
+  const all = typeof DATA === "undefined" ? [] : Object.entries(DATA)
+    .filter(([key]) => key !== "Намоз")
+    .flatMap(([key, list]) => list.map(x => [key, x]));
+  const words = q.split(/\s+/);
+  const found = all.filter(([key, x]) => {
+    const text = norm([key, x[0], x[1], x[2], (x[4] || []).join(" ")].join(" "));
+    return words.every(w => text.includes(w));
+  });
+  $("#res").replaceChildren(el("p", found.length ? t("Топилди: ") + found.length + t(" та") : t("Ҳеч нарса топилмади")),
+    ...found.slice(0, 40).map(([key, x]) => {
+      const card = contact(x, t);
+      card.prepend(el("p", t(key.replace("Рақам: ", ""))));
+      if (!x[1]) card.querySelector(".call")?.remove();
+      return card;
+    }));
+}
+$("#q").oninput = search;
+document.querySelectorAll("#chips button").forEach(c => c.onclick = () => {
+  $("#q").value = c.textContent.replace(/^\S+\s/, "");
+  search();
+});
+$("#lang").addEventListener("click", search);
+document.querySelector("nav a").addEventListener("click", () => { $("#q").value = ""; search(); });
 
 $("#theme").onclick = () => {
   const d = document.documentElement;
@@ -416,7 +447,7 @@ $("#lang").onclick = () => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; saved = [];
     while (n = w.nextNode()) {
-      if (n.parentElement.closest("script,#lang,#box,#adm,#who,#nums,#gas,#rep")) continue;
+      if (n.parentElement.closest("script,#lang,#box,#adm,#who,#nums,#gas,#rep,#res")) continue;
       saved.push([n, n.data]); n.data = tr(n.data);
     }
   } else saved.forEach(([n, t]) => n.data = t);
