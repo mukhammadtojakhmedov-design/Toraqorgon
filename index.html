@@ -199,7 +199,7 @@ document.querySelectorAll("[data-channel]").forEach(a => { a.href = CHANNEL; a.t
 const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
 const link = v => v.trim().startsWith("@") ? "https://t.me/" + encodeURIComponent(v.trim().slice(1)) : "tel:" + v.replace(/[^+\d]/g, "");
 // Google Apps Script манзилини шу ерга ёзинг
-const RATE_URL = "";
+const RATE_URL = "https://script.google.com/macros/s/AKfycby9qrft5gl302T2xKJmRGrgNyQyDpd7AwGlgTqgMhPYVVxwQnbvWJHB-TLmQxNIDRM2/exec";
 let ratings = {};
 const initData = () => window.Telegram?.WebApp?.initData || "";
 function contact([name, tel, note, ok], t = x => x) {
