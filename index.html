@@ -102,6 +102,8 @@ nav svg{width:24px;height:24px;display:block;margin:0 auto 3px}
 #chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 #res .card{background:var(--card)}
 main.finding>:not(#res){display:none}
+.map{display:inline-block;margin:12px 0 0 8px;padding:13px;border-radius:14px;border:1px solid #2f7de188;color:var(--blue2);font-weight:700}
+.act{flex-wrap:wrap}.act .map{margin:0 8px 0 0}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -131,12 +133,6 @@ main.finding>:not(#res){display:none}
   <section><h2>Эълонлар</h2><div class="grid" id="ads"></div></section>
   <section><h2>Хизматлар</h2><div class="grid" id="services"></div></section>
   <section><h2>Олди-сотди</h2><div class="grid" id="sales"></div></section>
-  <section id="numbers"><h2>Тезкор хизматлар</h2>
-    <a class="row" href="tel:101">Ёнғин хавфсизлиги <b>101</b></a>
-    <a class="row" href="tel:102">Милиция <b>102</b></a>
-    <a class="row" href="tel:103">Тез ёрдам <b>103</b></a>
-    <a class="row" href="tel:104">Газ хизмати <b>104</b></a>
-  </section>
   <button id="admin" class="close">⚙️ Админ</button>
 </main>
 </div>
@@ -154,7 +150,9 @@ main.finding>:not(#res){display:none}
   <select id="cat"></select>
   <input id="nm" placeholder="Исми ёки номи">
   <input id="ph" type="text" placeholder="Телефон ёки @username">
-  <input id="nt" placeholder="Изоҳ">
+  <input id="nt" placeholder="Изоҳ (манзил бўлса, бошига 📍 қўйинг)">
+  <input id="loc" placeholder="Локация: 41.00000, 71.51000 (ихтиёрий)">
+  <button class="close" id="here" type="button">📍 Ҳозирги жойим</button>
   <div id="fu" hidden><label><input type="checkbox" value="Метан">🟢 Метан</label><label><input type="checkbox" value="Пропан">🔵 Пропан</label><label><input type="checkbox" value="Бензин">🟠 Бензин</label></div>
   <label><input id="vf" type="checkbox">Кўк белги (тасдиқланган)</label>
   <button class="close" id="add">Сақлаш</button>
@@ -241,7 +239,24 @@ const link = v => v.trim().startsWith("@") ? "https://t.me/" + encodeURIComponen
 const RATE_URL = "https://script.google.com/macros/s/AKfycby9qrft5gl302T2xKJmRGrgNyQyDpd7AwGlgTqgMhPYVVxwQnbvWJHB-TLmQxNIDRM2/exec";
 let ratings = {};
 const initData = () => window.Telegram?.WebApp?.initData || "";
-function contact([name, tel, note, ok], t = x => x) {
+// Йўл кўрсатиш: локация бўлса аниқ нуқтага, бўлмаса манзил бўйича
+function mapLink(name, note, loc, t) {
+  const query = loc || [(note || "").replace("📍", "").trim(), name, "Тўрақўрғон"].join(", ");
+  const link = (label, href) => {
+    const a = el("a", label); a.className = "map"; a.target = "_blank"; a.href = href;
+    a.onclick = e => {
+      const app = window.Telegram?.WebApp;
+      if (app?.initData && app.openLink) { e.preventDefault(); app.openLink(a.href); }
+    };
+    return a;
+  };
+  const box = el("span", "");
+  const direct = /^https:\/\//.test(query);
+  box.append(link("🧭 " + t("Маршрут"), direct ? query : "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(query)));
+  if (loc && !direct) box.append(link("Яндекс", "https://yandex.uz/maps/?rtt=auto&rtext=~" + loc.replace(/\s/g, "")));
+  return box;
+}
+function contact([name, tel, note, ok, , loc], t = x => x) {
   const card = el("article", ""); card.className = "card";
   const title = el("h3", t(name));
   if (ok) { const v = el("span", "✓"); v.className = "ok"; title.append(v); }
@@ -253,6 +268,7 @@ function contact([name, tel, note, ok], t = x => x) {
   if (note) card.append(el("p", t(note)));
   const call = el("a", "📞 " + tel); call.className = "call"; call.href = link(tel);
   card.append(call);
+  if (loc || (note || "").includes("📍")) card.append(mapLink(name, note, loc, t));
   if (RATE_URL) {
     const rate = el("button", "⭐ " + t("Баҳо")); rate.className = "rate";
     const stars = el("div", ""); stars.className = "stars"; stars.hidden = true;
@@ -309,7 +325,7 @@ function gas() {
     card.append(el("h3", t(name)), badge);
     const tags = fuelsOf(item).map(n => FUELS.find(f => f[0] === n)[1] + " " + t(n));
     if (tags.length) card.append(el("p", tags.join("   ")));
-    if (note) card.append(el("p", "📍 " + t(note)));
+    if (note) card.append(el("p", "📍 " + t(note.replace("📍", "").trim())));
     const info = el("div", ""); info.className = "info";
     info.append(el("p", r ? Math.max(1, Math.round((Date.now() - r.time) / 60000)) + t(" дақиқа олдин") + (r.note ? ": " + r.note : "") : t("Сўнгги 3 соатда хабар йўқ")));
     if (old && old.pct !== null) info.append(el("p", t("7 кунлик хабарларда очиқ: ") + old.pct + "%"));
@@ -326,6 +342,7 @@ function gas() {
     const phone = el("a", "📞"); phone.className = "call"; phone.href = link(tel);
     const act = el("div", ""); act.className = "act"; act.append(say);
     if (tel) act.append(phone);
+    if (item[5] || note) act.append(mapLink(name, note, item[5], x => x));
     card.append(info, act);
     return card;
   }));
@@ -503,7 +520,7 @@ function draw(data) {
       editing = JSON.stringify(item);
       [$("#nm").value, $("#ph").value, $("#nt").value] = [item[0], item[1], item[2] || ""];
       $("#vf").checked = !!item[3];
-      setFuels(fuelsOf(item));
+      setFuels(fuelsOf(item)); $("#loc").value = item[5] || "";
       $("#st").textContent = "Ўзгартиринг ва «Сақлаш»ни босинг"; $("#nm").focus();
     };
     row.append(who, ed, del); return row;
@@ -533,7 +550,7 @@ document.querySelectorAll(".item").forEach(b => {
   $("#cat").add(new Option(k, v));
 });
 $("#admin").onclick = () => { $("#key").value = store.get(); showFuels(); $("#adm").showModal(); if ($("#key").value) change(); };
-$("#cat").onchange = $("#key").onchange = () => { editing = null; showFuels(); setFuels([]); $("#vf").checked = false; $("#nm").value = $("#ph").value = $("#nt").value = ""; $("#al").replaceChildren(); if ($("#key").value) change(); };
+$("#cat").onchange = $("#key").onchange = () => { editing = null; showFuels(); setFuels([]); $("#vf").checked = false; $("#nm").value = $("#ph").value = $("#nt").value = $("#loc").value = ""; $("#al").replaceChildren(); if ($("#key").value) change(); };
 $("#add").onclick = async () => {
   const item = [$("#nm").value.trim(), $("#ph").value.trim(), $("#nt").value.trim()];
   const picked = boxes().filter(c => c.checked).map(c => c.value);
@@ -542,12 +559,29 @@ $("#add").onclick = async () => {
     item.push($("#vf").checked ? 1 : 0, picked);
   } else if ($("#vf").checked) item.push(1);
   if (!$("#key").value.trim() || !item[0] || (!item[1] && $("#cat").value !== "Заправкалар")) { $("#st").textContent = "Калит, исм ва телефонни ёзинг"; return; }
+  const loc = $("#loc").value.trim();
+  if (loc) {
+    if (!/^(-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?|https:\/\/\S+)$/.test(loc)) { $("#st").textContent = "Локацияни 41.00000, 71.51000 кўринишида ёзинг"; return; }
+    while (item.length < 4) item.push(0);
+    if (item.length < 5) item.push([]);
+    item.push(loc);
+  }
   const old = editing;
   const save = list => {
     const i = list.findIndex(x => JSON.stringify(x) === old);
     return i < 0 ? [...list, item] : list.map((x, n) => n === i ? item : x);
   };
-  if (await change(save)) setFuels([]), editing = null, $("#vf").checked = false, $("#nm").value = $("#ph").value = $("#nt").value = "";
+  if (await change(save)) setFuels([]), editing = null, $("#vf").checked = false, $("#nm").value = $("#ph").value = $("#nt").value = $("#loc").value = "";
+};
+$("#here").onclick = () => {
+  const done = p => { $("#loc").value = p.latitude.toFixed(6) + ", " + p.longitude.toFixed(6); $("#st").textContent = "Локация олинди. «Сақлаш»ни босинг."; };
+  const fail = () => $("#st").textContent = "Локация олинмади. Рухсат беринг ёки харитадан нусхалаб ёзинг.";
+  const browser = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => done(p.coords), fail, { enableHighAccuracy: true, timeout: 15000 }) : fail();
+  $("#st").textContent = "Локация аниқланяпти...";
+  const app = window.Telegram?.WebApp, lm = app?.LocationManager;
+  if (!lm || !app.isVersionAtLeast("8.0")) return browser();
+  const ask = () => lm.getLocation(p => p ? done(p) : browser());
+  lm.isInited ? ask() : lm.init(ask);
 };
 $("#out").onclick = () => { store.set(""); $("#key").value = ""; $("#al").replaceChildren(); $("#st").textContent = "Калит ўчирилди"; };
 
