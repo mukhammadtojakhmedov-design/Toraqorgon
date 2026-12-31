@@ -54,6 +54,12 @@ const DATA = {
       "+998947128109",
       "Buramatut",
       1
+    ],
+    [
+      "Tanho Tabaka",
+      "+998973740086",
+      "Kolxovuz shifoxonasi yonida",
+      1
     ]
   ],
   "Рақам: Шифокорлар": [
